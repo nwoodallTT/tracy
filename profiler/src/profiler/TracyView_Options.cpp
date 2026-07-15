@@ -149,7 +149,7 @@ void View::DrawOptions()
                 for( size_t i=0; i<gpuData.size(); i++ )
                 {
                     const bool pass = gpuData[i]->name.Active() &&
-                        m_gpuCtxFilter.PassFilter( m_worker.GetString( gpuData[i]->name ) );
+                        strstr( m_worker.GetString( gpuData[i]->name ), m_gpuCtxFilter.InputBuf ) != nullptr;
                     m_tc.GetItem( gpuData[i] ).SetVisible( pass );
                 }
             }
@@ -157,7 +157,7 @@ void View::DrawOptions()
             for( size_t i=0; i<gpuData.size(); i++ )
             {
                 const char* ctxName = gpuData[i]->name.Active() ? m_worker.GetString( gpuData[i]->name ) : nullptr;
-                if( m_gpuCtxFilter.IsActive() && ( !ctxName || !m_gpuCtxFilter.PassFilter( ctxName ) ) ) continue;
+                if( m_gpuCtxFilter.IsActive() && ( !ctxName || strstr( ctxName, m_gpuCtxFilter.InputBuf ) == nullptr ) ) continue;
                 const auto& timeline = gpuData[i]->threadData.begin()->second.timeline;
                 m_tc.GetItem( gpuData[i] ).VisibilityCheckbox();
                 ImGui::SameLine();
