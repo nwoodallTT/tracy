@@ -123,8 +123,41 @@ void View::DrawOptions()
         }
         if( expand )
         {
+            ImGui::SameLine();
+            if( ImGui::SmallButton( "Select all" ) )
+            {
+                for( size_t i=0; i<gpuData.size(); i++ )
+                {
+                    m_tc.GetItem( gpuData[i] ).SetVisible( true );
+                }
+            }
+            ImGui::SameLine();
+            if( ImGui::SmallButton( "Unselect all" ) )
+            {
+                for( size_t i=0; i<gpuData.size(); i++ )
+                {
+                    m_tc.GetItem( gpuData[i] ).SetVisible( false );
+                }
+            }
+
+            m_gpuCtxFilter.Draw( ICON_FA_FILTER " Filter contexts", 200 );
+            ImGui::SameLine();
+            // One-shot: collapse the timeline to just the matching contexts. Not
+            // applied every frame so manual visibility toggles are not clobbered.
+            if( ImGui::SmallButton( "Isolate matches" ) )
+            {
+                for( size_t i=0; i<gpuData.size(); i++ )
+                {
+                    const bool pass = gpuData[i]->name.Active() &&
+                        m_gpuCtxFilter.PassFilter( m_worker.GetString( gpuData[i]->name ) );
+                    m_tc.GetItem( gpuData[i] ).SetVisible( pass );
+                }
+            }
+
             for( size_t i=0; i<gpuData.size(); i++ )
             {
+                const char* ctxName = gpuData[i]->name.Active() ? m_worker.GetString( gpuData[i]->name ) : nullptr;
+                if( m_gpuCtxFilter.IsActive() && ( !ctxName || !m_gpuCtxFilter.PassFilter( ctxName ) ) ) continue;
                 const auto& timeline = gpuData[i]->threadData.begin()->second.timeline;
                 m_tc.GetItem( gpuData[i] ).VisibilityCheckbox();
                 ImGui::SameLine();
@@ -136,13 +169,10 @@ void View::DrawOptions()
                 {
                     ImGui::TextDisabled( "%s threads", RealToString( gpuData[i]->threadData.size() ) );
                 }
-                if( gpuData[i]->name.Active() )
+                if( ctxName )
                 {
-                    char buf[64];
-                    auto& item = (TimelineItemGpu&)( m_tc.GetItem( gpuData[i] ) );
-                    sprintf( buf, "%s context %i", GpuContextNames[(int)gpuData[i]->type], item.GetIdx() );
                     ImGui::PushFont( g_fonts.normal, FontSmall );
-                    ImGui::TextUnformatted( buf );
+                    ImGui::TextUnformatted( ctxName );
                     ImGui::PopFont();
                 }
                 if( !gpuData[i]->hasCalibration )

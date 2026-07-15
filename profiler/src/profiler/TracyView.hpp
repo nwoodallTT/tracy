@@ -516,6 +516,10 @@ private:
     ImGuiTextFilter m_userTextFilter;
     unordered_flat_set<Worker::ZoneThreadData*> m_filteredZones;
 
+    // Matches against GPU-context names, which for TT device cores carry the
+    // "Device: N, Logical (x,y) Physical (x,y)" coordinate string.
+    ImGuiTextFilter m_gpuCtxFilter;
+
     Region m_highlight;
     Region m_highlightZoom;
 
