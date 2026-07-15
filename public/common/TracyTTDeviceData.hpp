@@ -1,7 +1,6 @@
 #ifndef __TRACYTTDEVICEDATA_HPP__
 #define __TRACYTTDEVICEDATA_HPP__
 
-#include <enchantum/enchantum.hpp>
 #include <nlohmann/json.hpp>
 
 namespace tracy {
@@ -200,16 +199,40 @@ struct TTDeviceMarker {
                lhs.core_y == rhs.core_y && lhs.risc == rhs.risc && lhs.marker_id == rhs.marker_id;
     }
 
+    static const char* risc_type_str(RiscType r) {
+        switch (r) {
+            case RiscType::BRISC: return "BRISC";
+            case RiscType::NCRISC: return "NCRISC";
+            case RiscType::TRISC_0: return "TRISC_0";
+            case RiscType::TRISC_1: return "TRISC_1";
+            case RiscType::TRISC_2: return "TRISC_2";
+            case RiscType::ERISC: return "ERISC";
+            case RiscType::TENSIX_RISC_AGG: return "TENSIX_RISC_AGG";
+            case RiscType::NONE: return "NONE";
+            default: return "UNKNOWN";
+        }
+    }
+    static const char* marker_type_str(TTDeviceMarkerType t) {
+        switch (t) {
+            case TTDeviceMarkerType::ZONE_START: return "ZONE_START";
+            case TTDeviceMarkerType::ZONE_END: return "ZONE_END";
+            case TTDeviceMarkerType::ZONE_TOTAL: return "ZONE_TOTAL";
+            case TTDeviceMarkerType::TS_DATA: return "TS_DATA";
+            case TTDeviceMarkerType::TS_EVENT: return "TS_EVENT";
+            default: return "UNKNOWN";
+        }
+    }
+
     std::string to_string() const {
         std::string marker_str;
         marker_str += "Program Execution UID: (" + std::to_string(this->runtime_host_id) + ", " +
                       std::to_string(this->trace_id) + ", " + std::to_string(this->trace_id_counter) + ")\n";
         marker_str += "Chip ID: " + std::to_string(this->chip_id) + "\n";
         marker_str += "Physical Core: (" + std::to_string(this->core_x) + ", " + std::to_string(this->core_y) + ")\n";
-        marker_str += "RISC: " + std::string(enchantum::to_string(this->risc)) + "\n";
+        marker_str += "RISC: " + std::string(risc_type_str(this->risc)) + "\n";
         marker_str += "Marker ID: " + std::to_string(this->marker_id) + "\n";
         marker_str += "Marker Name: " + this->marker_name + "\n";
-        marker_str += "Marker Type: " + std::string(enchantum::to_string(this->marker_type)) + "\n";
+        marker_str += "Marker Type: " + std::string(marker_type_str(this->marker_type)) + "\n";
 
         marker_str += "Marker Name Keywords: [";
         bool first_keyword = true;
